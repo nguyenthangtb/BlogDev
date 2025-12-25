@@ -1,0 +1,5 @@
+# User-agent: *
+# Disallow:
+
+# Sitemap
+Sitemap: https://blogdev.work/sitemap-index.xml

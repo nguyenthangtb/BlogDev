@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Danh Sách Bài Viết - TechBlog</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b6cee",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                        "card-dark": "#1c1f27",
+                        "border-dark": "#282e39"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Space Grotesk", "Noto Sans", sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-[#111318] min-h-screen text-slate-900 dark:text-white flex flex-col overflow-x-hidden">
+<!-- Navbar -->
+<header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-b-border-dark bg-[#111318]/95 backdrop-blur px-10 py-3">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-white">
+<div class="size-8 text-primary">
+<span class="material-symbols-outlined text-[32px]">terminal</span>
+</div>
+<h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">TechBlog</h2>
+</div>
+<nav class="hidden md:flex items-center gap-9">
+<a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors" href="#">Trang Chủ</a>
+<a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors" href="#">Bài Viết</a>
+<a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors" href="#">Review</a>
+<a class="text-white text-sm font-medium leading-normal hover:text-primary transition-colors" href="#">Code Snippets</a>
+</nav>
+</div>
+<div class="flex flex-1 justify-end gap-6">
+<label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full group focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+<div class="text-[#9da6b9] flex border-none bg-[#282e39] items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-0 border-none bg-[#282e39] focus:border-none h-full placeholder:text-[#9da6b9] px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal" placeholder="Tìm kiếm bài viết..." value=""/>
+</div>
+</label>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-6 bg-primary hover:bg-primary/90 transition-colors text-white text-sm font-bold leading-normal tracking-[0.015em]">
+<span class="truncate">Đăng Ký</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow flex justify-center py-8 px-4 md:px-10 lg:px-20">
+<div class="max-w-[1200px] w-full flex flex-col gap-8">
+<!-- Breadcrumbs & Heading -->
+<div class="flex flex-col gap-4">
+<!-- Breadcrumbs -->
+<div class="flex flex-wrap gap-2 text-sm">
+<a class="text-[#9da6b9] hover:text-white transition-colors font-medium" href="#">Trang Chủ</a>
+<span class="text-[#9da6b9] font-medium">/</span>
+<a class="text-[#9da6b9] hover:text-white transition-colors font-medium" href="#">Blog</a>
+<span class="text-[#9da6b9] font-medium">/</span>
+<span class="text-primary font-medium">Lập Trình Web</span>
+</div>
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-border-dark pb-8">
+<div class="flex flex-col gap-3 max-w-2xl">
+<h1 class="text-white text-4xl md:text-5xl font-black leading-tight tracking-[-0.033em]">Lập Trình Web</h1>
+<p class="text-[#9da6b9] text-lg font-normal leading-relaxed">
+                            Khám phá các xu hướng mới nhất, hướng dẫn chuyên sâu và những phân tích về phát triển web hiện đại. Từ Frontend đến Backend.
+                        </p>
+</div>
+<!-- Chips / Filters -->
+<div class="flex gap-2 flex-wrap">
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-full bg-primary text-white px-4 border border-transparent hover:shadow-[0_0_15px_rgba(43,108,238,0.4)] transition-all">
+<span class="text-sm font-bold">Tất cả</span>
+</button>
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-full bg-[#1c1f27] border border-border-dark hover:border-primary/50 text-[#9da6b9] hover:text-white px-4 transition-all">
+<span class="text-sm font-medium">Frontend</span>
+</button>
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-full bg-[#1c1f27] border border-border-dark hover:border-primary/50 text-[#9da6b9] hover:text-white px-4 transition-all">
+<span class="text-sm font-medium">Backend</span>
+</button>
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-full bg-[#1c1f27] border border-border-dark hover:border-primary/50 text-[#9da6b9] hover:text-white px-4 transition-all">
+<span class="text-sm font-medium">DevOps</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Content Grid: Main + Sidebar -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+<!-- Main Column: Articles List -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Article Card 1 -->
+<article class="group relative flex flex-col md:flex-row items-stretch rounded-xl bg-card-dark border border-transparent hover:border-border-dark overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-black/20">
+<div class="w-full md:w-72 md:shrink-0 h-48 md:h-auto bg-center bg-cover relative overflow-hidden" data-alt="Abstract React JS logo geometric pattern" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBc0LIASC2FpiZXRZVqmfeCbCrkM4S2NaimPjOU5cziRrBsOGam34TRIPigj-J4w1PaPkbb2cxBNSJ1UQSJzc5rYHfloTvYwS8JCxo_0E--4J9OHQoFJEiDmpEcKt1in64ktltonINTObF-4aQC2fMPKcUWbN6Z9hL7pOxuTc5VDR-PN-T7Xni188nf7qE1nGVyvt_pInLLCmoNOFdGSOHx29CouklbGYl6256t_HJllNWNYuZSqyNBMqcRR4H_SrnCoKZG4YQ8_J8k');">
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors duration-300"></div>
+</div>
+<div class="flex flex-col flex-1 p-6 justify-center">
+<div class="flex items-center gap-2 mb-3">
+<span class="px-2 py-1 rounded bg-blue-500/10 text-blue-400 text-xs font-bold uppercase tracking-wider">React</span>
+<span class="text-[#64748b] text-xs">• 12 Tháng 5, 2024</span>
+</div>
+<h3 class="text-white text-xl md:text-2xl font-bold leading-tight mb-2 group-hover:text-primary transition-colors cursor-pointer">
+                                React 19: Những Tính Năng Đột Phá Bạn Cần Biết
+                            </h3>
+<p class="text-[#9da6b9] text-sm md:text-base line-clamp-2 mb-4">
+                                Tìm hiểu sâu về React Compiler, Server Components và cách chúng sẽ thay đổi cách chúng ta viết ứng dụng web trong tương lai gần.
+                            </p>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500" data-alt="Author avatar gradient"></div>
+<span class="text-sm font-medium text-white">Minh Dev</span>
+<span class="text-xs text-[#64748b]">• 8 phút đọc</span>
+</div>
+<span class="material-symbols-outlined text-[#64748b] group-hover:text-white transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+</div>
+</div>
+</article>
+<!-- Article Card 2 -->
+<article class="group relative flex flex-col md:flex-row items-stretch rounded-xl bg-card-dark border border-transparent hover:border-border-dark overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-black/20">
+<div class="w-full md:w-72 md:shrink-0 h-48 md:h-auto bg-center bg-cover relative overflow-hidden" data-alt="Code on a computer screen dark theme" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAM0n3Y_Pirjr87Qyzu60c8vKMc6xErggyfCrnFrWVyNu38uNbbFPWzTYU5cNQIYi587BWSEJx4TajEEUnQCyAmGvirRILrVHo-EH9Ncx4rUQ8ou_ge3d8XpS9lLJEgxsuQWbJ9haf7HXjHrYBTJaOSAURW6qe2UCybZuAoD4JtFzv8yryMITXR_9-SuFfU9d56sqx4r_taNnmSizfkLevZZki6cwQy9uCWOkBbgOhHjqQ50FXG6FYnBT6bwltPbUcu-7AL10vkCDaV');">
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors duration-300"></div>
+</div>
+<div class="flex flex-col flex-1 p-6 justify-center">
+<div class="flex items-center gap-2 mb-3">
+<span class="px-2 py-1 rounded bg-green-500/10 text-green-400 text-xs font-bold uppercase tracking-wider">CSS</span>
+<span class="text-[#64748b] text-xs">• 05 Tháng 5, 2024</span>
+</div>
+<h3 class="text-white text-xl md:text-2xl font-bold leading-tight mb-2 group-hover:text-primary transition-colors cursor-pointer">
+                                Làm Chủ CSS Grid và Flexbox Trong 20 Phút
+                            </h3>
+<p class="text-[#9da6b9] text-sm md:text-base line-clamp-2 mb-4">
+                                Hướng dẫn thực tế về cách kết hợp sức mạnh của Grid và Flexbox để tạo ra các layout phức tạp mà không cần framework.
+                            </p>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-gradient-to-br from-orange-500 to-red-500" data-alt="Author avatar gradient"></div>
+<span class="text-sm font-medium text-white">Sarah Le</span>
+<span class="text-xs text-[#64748b]">• 15 phút đọc</span>
+</div>
+<span class="material-symbols-outlined text-[#64748b] group-hover:text-white transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+</div>
+</div>
+</article>
+<!-- Article Card 3 -->
+<article class="group relative flex flex-col md:flex-row items-stretch rounded-xl bg-card-dark border border-transparent hover:border-border-dark overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-black/20">
+<div class="w-full md:w-72 md:shrink-0 h-48 md:h-auto bg-center bg-cover relative overflow-hidden" data-alt="Close up of code syntax highlighting" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA-dSC3E5BtefI3juDkwm71ue3mJBAB9mxDGFM3I0Pso8vAprhwQEACARMVGvBMx-voE0wC1i17ROKeJ55YXgWH0ibpaB0h10JHJHL8W07fHjGlODwpu-ViDw8CYZ-HtliwanrN3EhHVfkTAQdWxMFuDjSAnFvqRtVOi2tqnd0s8Sm8CjYvRBkIP3NFBSJV3FwxqTIpdjlOwRim4Dnj66E_gmpwrmEzb759mLQmOC4sSn19o2j8FeqfVkdBnbOAk96CIa76EHt3O_uH');">
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors duration-300"></div>
+</div>
+<div class="flex flex-col flex-1 p-6 justify-center">
+<div class="flex items-center gap-2 mb-3">
+<span class="px-2 py-1 rounded bg-yellow-500/10 text-yellow-400 text-xs font-bold uppercase tracking-wider">JavaScript</span>
+<span class="text-[#64748b] text-xs">• 28 Tháng 4, 2024</span>
+</div>
+<h3 class="text-white text-xl md:text-2xl font-bold leading-tight mb-2 group-hover:text-primary transition-colors cursor-pointer">
+                                Tối Ưu Hóa Hiệu Năng JavaScript Cho Web App
+                            </h3>
+<p class="text-[#9da6b9] text-sm md:text-base line-clamp-2 mb-4">
+                                Các kỹ thuật nâng cao để giảm thiểu main thread blocking, lazy loading code và quản lý bộ nhớ hiệu quả hơn.
+                            </p>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500" data-alt="Author avatar gradient"></div>
+<span class="text-sm font-medium text-white">Minh Dev</span>
+<span class="text-xs text-[#64748b]">• 10 phút đọc</span>
+</div>
+<span class="material-symbols-outlined text-[#64748b] group-hover:text-white transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+</div>
+</div>
+</article>
+<!-- Article Card 4 -->
+<article class="group relative flex flex-col md:flex-row items-stretch rounded-xl bg-card-dark border border-transparent hover:border-border-dark overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-black/20">
+<div class="w-full md:w-72 md:shrink-0 h-48 md:h-auto bg-center bg-cover relative overflow-hidden" data-alt="Futuristic server room blue lighting" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuADKGzVEd0OJasGk_ccQMQez04ZoLojZmrSWblndAaA_-AbIk2JKw3qn5jS-jy8uVlwNP6Ob3TIIOKppWJgW7qpFT2gYikGYyO5yb1sq2wnK9S1pP27d_lF7FX4kLsFEBKF-6uPiES64g0oBEeRvxxBdhBz1o2kMJCZKy7bwyUVMgi9MCgfie9b7xZwi-t0lnSV86VaBa6CTA37xgfQfumySOVaoW1JnWRb1M4gAk9-mym9GBbc-FgACCOPAK1r2HLb0QTe2K3swebI');">
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors duration-300"></div>
+</div>
+<div class="flex flex-col flex-1 p-6 justify-center">
+<div class="flex items-center gap-2 mb-3">
+<span class="px-2 py-1 rounded bg-purple-500/10 text-purple-400 text-xs font-bold uppercase tracking-wider">Backend</span>
+<span class="text-[#64748b] text-xs">• 20 Tháng 4, 2024</span>
+</div>
+<h3 class="text-white text-xl md:text-2xl font-bold leading-tight mb-2 group-hover:text-primary transition-colors cursor-pointer">
+                                Xây Dựng REST API Scalable Với Node.js
+                            </h3>
+<p class="text-[#9da6b9] text-sm md:text-base line-clamp-2 mb-4">
+                                Thiết kế kiến trúc module, xử lý lỗi chuẩn hóa và bảo mật API của bạn với các best practices mới nhất.
+                            </p>
+<div class="flex items-center justify-between mt-auto">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-gradient-to-br from-teal-500 to-emerald-500" data-alt="Author avatar gradient"></div>
+<span class="text-sm font-medium text-white">CodeMaster</span>
+<span class="text-xs text-[#64748b]">• 22 phút đọc</span>
+</div>
+<span class="material-symbols-outlined text-[#64748b] group-hover:text-white transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+</div>
+</div>
+</article>
+<!-- Pagination / Load More -->
+<div class="flex justify-center mt-6">
+<button class="flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-[#1c1f27] border border-border-dark text-white hover:bg-primary hover:border-primary transition-all font-bold text-sm shadow-md">
+                            Xem Thêm Bài Viết
+                            <span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Sidebar -->
+<aside class="lg:col-span-4 flex flex-col gap-8">
+<!-- Popular Posts Widget -->
+<div class="bg-card-dark rounded-xl p-6 border border-transparent">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
+<h3 class="text-white text-lg font-bold">Thịnh Hành Tuần Này</h3>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Trending Item -->
+<a class="group flex gap-4 items-start" href="#">
+<span class="text-[#4b5563] font-black text-xl leading-none group-hover:text-primary transition-colors">01</span>
+<div>
+<h4 class="text-white text-sm font-medium leading-snug group-hover:text-primary transition-colors">Lộ trình trở thành Senior Frontend Dev năm 2025</h4>
+<span class="text-xs text-[#64748b]">12k lượt xem</span>
+</div>
+</a>
+<!-- Trending Item -->
+<a class="group flex gap-4 items-start" href="#">
+<span class="text-[#4b5563] font-black text-xl leading-none group-hover:text-primary transition-colors">02</span>
+<div>
+<h4 class="text-white text-sm font-medium leading-snug group-hover:text-primary transition-colors">Tại sao tôi từ bỏ Redux để chuyển sang Zustand?</h4>
+<span class="text-xs text-[#64748b]">8.5k lượt xem</span>
+</div>
+</a>
+<!-- Trending Item -->
+<a class="group flex gap-4 items-start" href="#">
+<span class="text-[#4b5563] font-black text-xl leading-none group-hover:text-primary transition-colors">03</span>
+<div>
+<h4 class="text-white text-sm font-medium leading-snug group-hover:text-primary transition-colors">10 VS Code Extension không thể thiếu</h4>
+<span class="text-xs text-[#64748b]">5k lượt xem</span>
+</div>
+</a>
+</div>
+</div>
+<!-- Tags Cloud Widget -->
+<div class="bg-card-dark rounded-xl p-6 border border-transparent">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-[24px]">label</span>
+<h3 class="text-white text-lg font-bold">Chủ Đề Phổ Biến</h3>
+</div>
+<div class="flex flex-wrap gap-2">
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#javascript</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#python</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#system-design</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#career</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#database</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#ui-ux</a>
+<a class="px-3 py-1.5 rounded-lg bg-[#282e39] hover:bg-primary text-[#9da6b9] hover:text-white text-xs font-medium transition-colors" href="#">#performance</a>
+</div>
+</div>
+<!-- Newsletter Widget -->
+<div class="bg-gradient-to-br from-primary/20 to-[#1c1f27] rounded-xl p-6 border border-primary/20">
+<div class="flex items-center gap-2 mb-3 text-white">
+<span class="material-symbols-outlined text-[24px]">mail</span>
+<h3 class="text-lg font-bold">Nhận Tin Mới</h3>
+</div>
+<p class="text-[#9da6b9] text-sm mb-4">Đăng ký để nhận bài viết mới nhất và tài liệu độc quyền hàng tuần.</p>
+<form class="flex flex-col gap-3">
+<input class="w-full bg-[#111318] border border-border-dark rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-gray-600" placeholder="Email của bạn..." type="email"/>
+<button class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-2 rounded-lg text-sm transition-colors">
+                                Đăng Ký Ngay
+                            </button>
+</form>
+</div>
+</aside>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-12 border-t border-border-dark bg-[#0b0d11] py-10 px-10">
+<div class="flex flex-col md:flex-row justify-between items-center max-w-[1200px] mx-auto gap-6">
+<div class="flex items-center gap-2 text-white">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<span class="font-bold text-lg">TechBlog</span>
+</div>
+<div class="flex gap-6 text-[#9da6b9] text-sm">
+<a class="hover:text-white transition-colors" href="#">Về Chúng Tôi</a>
+<a class="hover:text-white transition-colors" href="#">Liên Hệ</a>
+<a class="hover:text-white transition-colors" href="#">Chính Sách</a>
+</div>
+<p class="text-[#64748b] text-xs">© 2024 TechBlog. All rights reserved.</p>
+</div>
+</footer>
+</body></html>

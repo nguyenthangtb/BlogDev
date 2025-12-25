@@ -1,0 +1,181 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Sidebar from '../../../components/Sidebar.astro';
+
+export async function getStaticPaths() {
+  const POSTS_PER_PAGE = 10;
+  const allPosts = await getCollection('posts');
+  
+  // Get unique tags
+  const tags = [...new Set(allPosts.flatMap(post => post.data.tags || []))];
+  
+  // Generate paths for each tag and page
+  const paths = [];
+  
+  for (const tag of tags) {
+    const tagPosts = allPosts
+      .filter(post => (post.data.tags || []).includes(tag) && !post.data.draft)
+      .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+    
+    const totalPages = Math.ceil(tagPosts.length / POSTS_PER_PAGE);
+    
+    // Handle case where tag exists but all posts are drafts (though filtered out above, so tags set might include them if not careful, but flatMap on allPosts (unfiltered) might be issue?
+    // Actually getCollection in getStaticPaths usually gets all.
+    // Let's filter first.
+    
+    if (tagPosts.length === 0) continue;
+
+    for (let page = 1; page <= totalPages; page++) {
+      const start = (page - 1) * POSTS_PER_PAGE;
+      const end = start + POSTS_PER_PAGE;
+      
+      paths.push({
+        params: { tag, page: String(page) },
+        props: {
+          tag,
+          posts: tagPosts.slice(start, end),
+          currentPage: page,
+          totalPages,
+          totalPosts: tagPosts.length
+        }
+      });
+    }
+  }
+  
+  return paths;
+}
+
+const { tag, posts, currentPage, totalPages, totalPosts } = Astro.props;
+
+const pageTitle = `#${tag}`;
+const description = `Tổng hợp bài viết chủ đề ${tag}`;
+
+const baseUrl = `/tag/${encodeURIComponent(tag)}`;
+const prevPage = currentPage > 1 ? `${baseUrl}/${currentPage - 1}` : null;
+const nextPage = currentPage < totalPages ? `${baseUrl}/${currentPage + 1}` : null;
+---
+
+<BaseLayout 
+  title={`${pageTitle}${currentPage > 1 ? ` - Trang ${currentPage}` : ''} - BlogDev`}
+  description={description}
+>
+  <Header />
+  <main class="flex-grow flex justify-center py-8 px-4 md:px-10 lg:px-20 bg-zinc-50 dark:bg-zinc-950">
+    <div class="max-w-[1200px] w-full flex flex-col gap-8">
+      <!-- Breadcrumbs & Heading -->
+      <div class="flex flex-col gap-4">
+        <!-- Breadcrumbs -->
+        <div class="flex flex-wrap gap-2 text-sm">
+          <a class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors font-medium" href="/">Trang Chủ</a>
+          <span class="text-zinc-400 dark:text-zinc-500 font-medium">/</span>
+          <span class="text-zinc-500 dark:text-zinc-400 font-medium">Tags</span>
+          <span class="text-zinc-400 dark:text-zinc-500 font-medium">/</span>
+          <span class="text-primary font-medium">{tag}</span>
+        </div>
+        
+        <!-- Page Header -->
+        <div class="flex flex-col gap-3 max-w-2xl border-b border-zinc-200 dark:border-zinc-800 pb-8">
+          <h1 class="text-zinc-900 dark:text-white text-4xl md:text-5xl font-black leading-tight tracking-[-0.033em]">
+            #{tag}
+          </h1>
+          <p class="text-zinc-500 dark:text-zinc-400 text-lg font-normal leading-relaxed">
+            {description}
+          </p>
+          <p class="text-sm text-zinc-400 mt-2">
+            {totalPosts} bài viết • Trang {currentPage}/{totalPages}
+          </p>
+        </div>
+      </div>
+
+      <!-- Content Grid: Main + Sidebar -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 lg:gap-12">
+        <!-- Main Column: Articles List -->
+        <div class="flex flex-col gap-6">
+          {posts.length > 0 ? (
+            <>
+              {posts.map((post) => (
+                <PostCard
+                  title={post.data.title}
+                  href={`/posts/${post.slug}`}
+                  category={post.data.category}
+                  pubDate={new Date(post.data.pubDate).toLocaleDateString('vi-VN', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric' 
+                  })}
+                  readTime="8"
+                  image={post.data.image || 'https://placehold.co/600x400'}
+                  description={post.data.description}
+                  author={{ name: post.data.author }}
+                />
+              ))}
+              
+              <!-- Pagination -->
+              <nav class="flex items-center justify-center gap-2 mt-8" aria-label="Pagination">
+                {prevPage ? (
+                  <a 
+                    href={prevPage}
+                    class="flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium text-sm"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    Trang trước
+                  </a>
+                ) : (
+                  <span class="flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 cursor-not-allowed font-medium text-sm">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    Trang trước
+                  </span>
+                )}
+                
+                <!-- Page Numbers -->
+                <div class="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    <a
+                      href={`${baseUrl}/${pageNum}`}
+                      class={`w-10 h-10 flex items-center justify-center rounded-lg font-medium text-sm transition-colors ${
+                        pageNum === currentPage
+                          ? 'bg-primary text-white'
+                          : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      {pageNum}
+                    </a>
+                  ))}
+                </div>
+                
+                {nextPage ? (
+                  <a 
+                    href={nextPage}
+                    class="flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium text-sm"
+                  >
+                    Trang sau
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                  </a>
+                ) : (
+                  <span class="flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 cursor-not-allowed font-medium text-sm">
+                    Trang sau
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                  </span>
+                )}
+              </nav>
+            </>
+          ) : (
+            <div class="text-center py-16">
+              <p class="text-zinc-500 dark:text-zinc-400 text-lg">
+                Chưa có bài viết nào với thẻ này.
+              </p>
+            </div>
+          )}
+        </div>
+        
+        <!-- Sidebar -->
+        <Sidebar />
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -1,0 +1,196 @@
+---
+// Sidebar with trending posts, tags, and newsletter signup
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+
+// Get Trending Posts (Featured posts first, then recent)
+const trendingPosts = allPosts
+  .sort((a, b) => {
+    if (a.data.featured && !b.data.featured) return -1;
+    if (!a.data.featured && b.data.featured) return 1;
+    return new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime();
+  })
+  .slice(0, 5)
+  .map(post => ({
+    title: post.data.title,
+    href: `/posts/${post.slug}`,
+    date: new Date(post.data.pubDate).toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    })
+  }));
+
+// Get Popular Tags
+const tagCounts = allPosts.reduce((acc, post) => {
+  (post.data.tags || []).forEach(tag => {
+    acc[tag] = (acc[tag] || 0) + 1;
+  });
+  return acc;
+}, {} as Record<string, number>);
+
+const popularTags = Object.entries(tagCounts)
+  .sort(([, a], [, b]) => b - a)
+  .slice(0, 15)
+  .map(([tag]) => ({
+    name: `#${tag}`,
+    href: `/tag/${encodeURIComponent(tag)}`
+  }));
+---
+
+<aside class="hidden lg:block">
+  <div class="sticky top-28 space-y-8">
+    <!-- Popular Posts Widget -->
+    <div class="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
+        <h3 class="text-zinc-900 dark:text-white text-lg font-bold">Thịnh Hành Tuần Này</h3>
+      </div>
+      <div class="flex flex-col gap-4">
+        {trendingPosts.map((post, index) => (
+          <a class="group flex gap-4 items-start" href={post.href}>
+            <span class="text-zinc-400 dark:text-zinc-600 font-black text-xl leading-none group-hover:text-primary transition-colors">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h4 class="text-zinc-900 dark:text-white text-sm font-medium leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                {post.title}
+              </h4>
+              <span class="text-xs text-zinc-400 dark:text-zinc-500">{post.date}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Tags Cloud Widget -->
+    <div class="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="material-symbols-outlined text-primary text-[24px]">label</span>
+        <h3 class="text-zinc-900 dark:text-white text-lg font-bold">Chủ Đề Phổ Biến</h3>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {popularTags.map((tag) => (
+          <a 
+            class="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-primary hover:text-white text-zinc-500 dark:text-zinc-400 text-xs font-medium transition-colors" 
+            href={tag.href}
+          >
+            {tag.name}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Newsletter Widget -->
+    <!-- Newsletter Widget (Temporarily Hidden)
+    <div class="bg-gradient-to-br from-primary/20 to-zinc-900 dark:to-zinc-950 rounded-xl p-6 border border-primary/20 relative overflow-hidden">
+      <div id="newsletter-content" class="relative z-10 transition-opacity duration-300">
+        <div class="flex items-center gap-2 mb-3 text-white">
+          <span class="material-symbols-outlined text-[24px]">mail</span>
+          <h3 class="text-lg font-bold">Nhận Tin Mới</h3>
+        </div>
+        <p class="text-zinc-300 dark:text-zinc-400 text-sm mb-4">
+          Đăng ký để nhận bài viết mới nhất và tài liệu độc quyền hàng tuần.
+        </p>
+        <form id="newsletter-form" class="flex flex-col gap-3">
+          <input 
+            id="newsletter-email"
+            class="w-full bg-zinc-900 dark:bg-zinc-950 border border-zinc-700 dark:border-zinc-800 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-zinc-500 disabled:opacity-50 disabled:cursor-not-allowed" 
+            placeholder="Email của bạn..."
+            type="email"
+            required
+          />
+          <button 
+            id="newsletter-submit"
+            type="submit"
+            class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-2 rounded-lg text-sm transition-all flex items-center justify-center gap-2"
+          >
+            <span>Đăng Ký Ngay</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="newsletter-success" class="absolute inset-0 bg-zinc-900/95 flex flex-col items-center justify-center text-center p-6 opacity-0 pointer-events-none transition-all duration-300 z-20">
+        <div class="size-12 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center mb-3">
+          <span class="material-symbols-outlined text-3xl">check</span>
+        </div>
+        <h3 class="text-white font-bold text-lg mb-1">Đăng ký thành công!</h3>
+        <p class="text-zinc-400 text-sm">Cảm ơn bạn đã quan tâm. Hãy kiểm tra email để xác nhận nhé.</p>
+        <button id="newsletter-reset" class="mt-4 text-xs text-primary hover:text-blue-400 font-medium">
+          Đăng ký email khác
+        </button>
+      </div>
+    </div>
+    -->
+  </div>
+</aside>
+
+<script>
+  function setupNewsletter() {
+    const form = document.getElementById('newsletter-form');
+    const emailInput = document.getElementById('newsletter-email') as HTMLInputElement;
+    const submitBtn = document.getElementById('newsletter-submit');
+    const content = document.getElementById('newsletter-content');
+    const successMsg = document.getElementById('newsletter-success');
+    const resetBtn = document.getElementById('newsletter-reset');
+
+    if (!form || !emailInput || !submitBtn || !content || !successMsg || !resetBtn) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value;
+      
+      if (!email) return;
+
+      // Loading state
+      const originalBtnContent = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-lg">progress_activity</span><span>Đang xử lý...</span>';
+      (submitBtn as HTMLButtonElement).disabled = true;
+      emailInput.disabled = true;
+
+      // Real API call
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+
+        const response = await fetch('/api/subscribe', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          // Show success view
+          content.classList.add('opacity-0', 'pointer-events-none');
+          successMsg.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          throw new Error(result.message || 'Có lỗi xảy ra');
+        }
+      } catch (error) {
+        alert('Đăng ký thất bại: ' + (error as Error).message);
+        
+        // Reset form on error
+        submitBtn.innerHTML = originalBtnContent;
+        (submitBtn as HTMLButtonElement).disabled = false;
+        emailInput.disabled = false;
+        emailInput.focus();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      // Reset view
+      content.classList.remove('opacity-0', 'pointer-events-none');
+      successMsg.classList.add('opacity-0', 'pointer-events-none');
+      emailInput.value = '';
+      emailInput.focus();
+    });
+  }
+
+  // Setup on load and after view transitions
+  document.addEventListener('DOMContentLoaded', setupNewsletter);
+  document.addEventListener('astro:page-load', setupNewsletter);
+</script>
+  </div>
+</aside>

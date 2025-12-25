@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DevBlog - Tối ưu hiệu năng React: Hướng dẫn chi tiết</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b6cee",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f1117",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-body antialiased min-h-screen flex flex-col overflow-x-hidden">
+<div class="fixed top-0 left-0 w-full h-1 z-[60] bg-transparent">
+<div class="h-full bg-gradient-to-r from-blue-400 to-primary w-[35%] rounded-r-full shadow-[0_0_10px_rgba(43,108,238,0.5)]"></div>
+</div>
+<header class="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-[#282e39] bg-white/80 dark:bg-[#111318]/80 backdrop-blur-md">
+<div class="layout-container flex justify-center w-full">
+<div class="px-4 lg:px-40 flex flex-1 justify-center">
+<div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
+<div class="flex items-center justify-between whitespace-nowrap py-3">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-3 text-slate-900 dark:text-white group" href="#">
+<div class="size-8 text-primary">
+<svg class="w-full h-full transition-transform group-hover:scale-110" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
+<path clip-rule="evenodd" d="M7.24189 26.4066C7.31369 26.4411 7.64204 26.5637 8.52504 26.3738C9.59462 26.1438 11.0343 25.5311 12.7183 24.4963C14.7583 23.2426 17.0256 21.4503 19.238 19.238C21.4503 17.0256 23.2426 14.7583 24.4963 12.7183C25.5311 11.0343 26.1438 9.59463 26.3738 8.52504C26.5637 7.64204 26.4411 7.31369 26.4066 7.24189C26.345 7.21246 26.143 7.14535 25.6664 7.1918C24.9745 7.25925 23.9954 7.5498 22.7699 8.14278C20.3369 9.32007 17.3369 11.4915 14.4142 14.4142C11.4915 17.3369 9.32007 20.3369 8.14278 22.7699C7.5498 23.9954 7.25925 24.9745 7.1918 25.6664C7.14534 26.143 7.21246 26.345 7.24189 26.4066ZM29.9001 10.7285C29.4519 12.0322 28.7617 13.4172 27.9042 14.8126C26.465 17.1544 24.4686 19.6641 22.0664 22.0664C19.6641 24.4686 17.1544 26.465 14.8126 27.9042C13.4172 28.7617 12.0322 29.4519 10.7285 29.9001L21.5754 40.747C21.6001 40.7606 21.8995 40.931 22.8729 40.7217C23.9424 40.4916 25.3821 39.879 27.0661 38.8441C29.1062 37.5904 31.3734 35.7982 33.5858 33.5858C35.7982 31.3734 37.5904 29.1062 38.8441 27.0661C39.879 25.3821 40.4916 23.9425 40.7216 22.8729C40.931 21.8995 40.7606 21.6001 40.747 21.5754L29.9001 10.7285ZM29.2403 4.41187L43.5881 18.7597C44.9757 20.1473 44.9743 22.1235 44.6322 23.7139C44.2714 25.3919 43.4158 27.2666 42.252C29.1604 40.8128 31.5022 38.8165 34.012 36.4142 36.4142C34.012 38.8165 31.5022 40.8128 29.1604 42.252C27.2666 43.4158 25.3919 44.2714 23.7139 44.6322C22.1235 44.9743 20.1473 44.9757 18.7597 43.5881L4.41187 29.2403C3.29027 28.1187 3.08209 26.5973 3.21067 25.2783C3.34099 23.9415 3.8369 22.4852 4.54214 21.0277C5.96129 18.0948 8.43335 14.7382 11.5858 11.5858C14.7382 8.43335 18.0948 5.9613 21.0277 4.54214C22.4852 3.8369 23.9415 3.34099 25.2783 3.21067C26.5973 3.08209 28.1187 3.29028 29.2403 4.41187Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>
+</div>
+<h2 class="text-xl font-display font-bold leading-tight tracking-[-0.015em]">DevBlog</h2>
+</a>
+</div>
+<div class="hidden lg:flex items-center gap-9 font-display">
+<a class="text-slate-500 dark:text-[#9da6b9] hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Home</a>
+<a class="text-slate-700 dark:text-white hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Chủ đề</a>
+<a class="text-slate-500 dark:text-[#9da6b9] hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Mobile App</a>
+<a class="text-slate-500 dark:text-[#9da6b9] hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">AI &amp; Data</a>
+<a class="text-slate-500 dark:text-[#9da6b9] hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Thủ thuật</a>
+<a class="text-slate-500 dark:text-[#9da6b9] hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Giới thiệu</a>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<label class="flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full group focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+<div class="text-[#9da6b9] flex border-none bg-slate-100 dark:bg-[#282e39] items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 dark:text-white focus:outline-0 focus:ring-0 border-none bg-slate-100 dark:bg-[#282e39] focus:border-none h-full placeholder:text-[#9da6b9] px-4 rounded-l-none border-l-0 pl-2 text-sm font-normal leading-normal font-display" placeholder="Tìm kiếm danh mục..." value=""/>
+</div>
+</label>
+<button class="lg:hidden text-slate-900 dark:text-white">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 layout-container flex flex-col items-center">
+<div class="w-full px-4 lg:px-40 py-8 lg:py-12 max-w-[1200px]">
+<nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-[#9da6b9] mb-8 font-medium">
+<a class="hover:text-primary transition-colors" href="#">Trang chủ</a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Web Development</a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-slate-800 dark:text-slate-200">Tối ưu hiệu năng React</span>
+</nav>
+<div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-12">
+<article class="flex flex-col">
+<header class="mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-primary text-xs font-bold uppercase tracking-wider mb-4 border border-blue-100 dark:border-blue-500/20">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                            React JS
+                        </div>
+<h1 class="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight mb-6 tracking-tight">
+                            Tối ưu hiệu năng React: Hướng dẫn chi tiết từ cơ bản đến nâng cao
+                        </h1>
+<p class="text-lg text-slate-600 dark:text-[#9da6b9] mb-8 leading-relaxed">
+                            Khám phá các kỹ thuật quan trọng để tăng tốc ứng dụng React của bạn, từ việc sử dụng Memoization đến Code Splitting và Virtualization.
+                        </p>
+<div class="flex items-center justify-between py-6 border-y border-gray-100 dark:border-[#282e39]">
+<div class="flex items-center gap-4">
+<div class="relative">
+<div class="w-12 h-12 rounded-lg bg-slate-200 overflow-hidden ring-2 ring-white dark:ring-[#161b22] flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl text-slate-500 dark:text-slate-400">newspaper</span>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                                    React Official Blog
+                                    <span class="bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wide">Nguồn</span>
+</h4>
+<div class="flex items-center gap-2 text-xs text-slate-500 dark:text-[#9da6b9]">
+<a class="hover:underline text-primary" href="#">react.dev/blog</a>
+<span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+<span>15 Tháng 5, 2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600 dark:text-[#9da6b9] dark:hover:bg-blue-500/10 dark:hover:text-blue-400 transition-colors" title="Chia sẻ lên Facebook">
+<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path></svg>
+</button>
+<button class="p-2 rounded-lg text-slate-500 hover:bg-sky-50 hover:text-sky-500 dark:text-[#9da6b9] dark:hover:bg-sky-500/10 dark:hover:text-sky-400 transition-colors" title="Chia sẻ lên Twitter">
+<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"></path></svg>
+</button>
+<button class="p-2 rounded-lg text-slate-500 hover:bg-gray-100 dark:text-[#9da6b9] dark:hover:bg-[#282e39] transition-colors" title="Sao chép liên kết">
+<span class="material-symbols-outlined text-xl">link</span>
+</button>
+</div>
+</div>
+</header>
+<div class="rounded-2xl overflow-hidden shadow-2xl shadow-blue-900/10 mb-10 aspect-video relative group">
+<img alt="React Performance" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSHrXCxRCQSawDZIX2qftLUURe-rgvQg3sHa4JI7ejsaRfmYm1FWFRBV4icCypTZ7uVCXZtoEWbrYrXHf-kYp3RT2SH9B5CTDV0XHrfi8dCmEv0DYqtv3bb1KDunsKzrbpI56F7IIRPHnxiervcHj8XwulHtvEEForwusCDRxjVjncP0YHdO7K8XAoCynFA8eYcICaG9cApESSiniwqU4yT_dDvvVolO4aYeD5fJrgzUv4_u4xM0DLBYGqxWBqpY3Z1x79mn9kD9wS"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="text-white text-xs font-mono opacity-80">Photo by Unsplash</span>
+</div>
+</div>
+<div class="prose dark:prose-invert prose-lg max-w-none text-slate-700 dark:text-[#b4bac9]">
+<p class="lead text-xl font-normal leading-loose mb-8">
+                            Trong thế giới phát triển web hiện đại, <strong class="text-slate-900 dark:text-white font-bold">trải nghiệm người dùng</strong> là yếu tố then chốt. Một ứng dụng chậm chạp có thể khiến người dùng rời bỏ ngay lập tức. React cung cấp một hệ sinh thái mạnh mẽ, nhưng nếu không cẩn thận, bạn có thể dễ dàng tạo ra các component render thừa thãi.
+                        </p>
+<h2 class="text-2xl font-display font-bold text-slate-900 dark:text-white mt-12 mb-6 flex items-center gap-3">
+<span class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary text-lg font-bold">1</span>
+                            Tại sao hiệu năng lại quan trọng?
+                        </h2>
+<p>
+                            Trước khi đi sâu vào kỹ thuật, hãy hiểu tại sao chúng ta cần quan tâm. React sử dụng Virtual DOM để tối ưu hóa việc cập nhật UI. Tuy nhiên, quá trình so sánh (reconciliation) và render lại vẫn tốn chi phí tính toán.
+                        </p>
+<blockquote class="border-l-4 border-primary bg-slate-50 dark:bg-[#1e2530] p-6 rounded-r-xl italic my-8 text-slate-600 dark:text-slate-300">
+                            "Hiệu năng không chỉ là một tính năng, nó là một phần của trải nghiệm người dùng."
+                        </blockquote>
+<h2 class="text-2xl font-display font-bold text-slate-900 dark:text-white mt-12 mb-6 flex items-center gap-3">
+<span class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary text-lg font-bold">2</span>
+                            Sử dụng React.memo
+                        </h2>
+<p>
+<code>React.memo</code> là một Higher Order Component (HOC) giúp ngăn chặn việc re-render không cần thiết nếu props của component không thay đổi.
+                        </p>
+<div class="relative my-8 group">
+<div class="absolute -inset-0.5 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl opacity-20 blur group-hover:opacity-40 transition duration-500"></div>
+<div class="relative bg-[#161b22] rounded-xl border border-[#282e39] overflow-hidden">
+<div class="flex items-center justify-between px-4 py-2 bg-[#0d1117] border-b border-[#282e39]">
+<div class="flex gap-1.5">
+<div class="w-3 h-3 rounded-full bg-red-500/20"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500/20"></div>
+<div class="w-3 h-3 rounded-full bg-green-500/20"></div>
+</div>
+<span class="text-xs font-mono text-slate-500">ChildComponent.jsx</span>
+</div>
+<div class="p-6 overflow-x-auto">
+<pre class="font-mono text-sm leading-relaxed"><code class="language-jsx"><span class="text-purple-400">const</span> <span class="text-yellow-200">MyComponent</span> <span class="text-purple-400">=</span> <span class="text-blue-300">React</span><span class="text-slate-400">.</span><span class="text-blue-300">memo</span><span class="text-slate-400">(</span><span class="text-purple-400">function</span> <span class="text-yellow-200">MyComponent</span><span class="text-slate-400">(</span><span class="text-orange-300">props</span><span class="text-slate-400">) {</span>
+  <span class="text-slate-500">// Component chỉ render lại khi props thay đổi</span>
+  <span class="text-purple-400">return</span> <span class="text-slate-400">(</span>
+    <span class="text-blue-300">&lt;div&gt;</span>
+      <span class="text-blue-300">&lt;h1&gt;</span><span class="text-slate-400">{</span><span class="text-orange-300">props</span><span class="text-slate-400">.</span><span class="text-orange-300">title</span><span class="text-slate-400">}</span><span class="text-blue-300">&lt;/h1&gt;</span>
+    <span class="text-blue-300">&lt;/div&gt;</span>
+  <span class="text-slate-400">);</span>
+<span class="text-slate-400">});</span></code></pre>
+</div>
+</div>
+</div>
+<h3 class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Khi nào nên sử dụng?</h3>
+<ul class="space-y-3 mb-8">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-green-500 mt-1">check_circle</span>
+<span>Component render thường xuyên với cùng một props.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-green-500 mt-1">check_circle</span>
+<span>Component chứa lượng lớn UI elements cần tính toán lại.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-red-500 mt-1">cancel</span>
+<span>Không lạm dụng cho các component đơn giản (chi phí so sánh props &gt; chi phí render).</span>
+</li>
+</ul>
+<h2 class="text-2xl font-display font-bold text-slate-900 dark:text-white mt-12 mb-6 flex items-center gap-3">
+<span class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary text-lg font-bold">3</span>
+                            Code Splitting với React.lazy
+                        </h2>
+<p>
+                            Đừng bắt người dùng tải về toàn bộ ứng dụng khi họ chỉ cần xem trang chủ. Code splitting cho phép chia nhỏ bundle size.
+                        </p>
+</div>
+<div class="flex flex-wrap gap-2 mt-12 pt-8 border-t border-gray-100 dark:border-[#282e39]">
+<span class="px-3 py-1 bg-slate-100 dark:bg-[#161b22] rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer transition-colors">#reactjs</span>
+<span class="px-3 py-1 bg-slate-100 dark:bg-[#161b22] rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer transition-colors">#performance</span>
+<span class="px-3 py-1 bg-slate-100 dark:bg-[#161b22] rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer transition-colors">#javascript</span>
+<span class="px-3 py-1 bg-slate-100 dark:bg-[#161b22] rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer transition-colors">#webdev</span>
+</div>
+<div class="mt-8 flex gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#1e2530] text-sm">
+<span class="material-symbols-outlined text-slate-400 dark:text-slate-500 shrink-0">info</span>
+<div class="space-y-1">
+<p class="font-bold text-slate-900 dark:text-white">Miễn trừ trách nhiệm</p>
+<p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+            Nội dung bài viết được tổng hợp và biên tập từ các nguồn công nghệ uy tín. Quan điểm trong bài thuộc về tác giả hoặc tổ chức phát hành gốc. 
+            <a class="text-primary hover:underline font-medium inline-flex items-center gap-1" href="#">
+                Xem chính sách nội dung
+                <span class="material-symbols-outlined text-[16px]">arrow_right_alt</span>
+</a>
+</p>
+</div>
+</div>
+<div class="mt-6 p-6 md:p-8 rounded-2xl bg-gradient-to-br from-slate-50 to-white dark:from-[#161b22] dark:to-[#0d1117] border border-gray-200 dark:border-[#282e39] flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-left">
+<div class="relative shrink-0 flex items-center justify-center">
+<div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-slate-100 dark:bg-[#282e39] ring-4 ring-white dark:ring-[#282e39] shadow-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-slate-400 dark:text-slate-500">public</span>
+</div>
+</div>
+<div class="flex-1">
+<div class="flex flex-col md:flex-row md:items-center gap-2 mb-2 justify-center md:justify-start">
+<h3 class="text-xl font-bold text-slate-900 dark:text-white">React Official Blog</h3>
+<span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-900/20 dark:text-blue-400 dark:ring-blue-400/20">Nhà xuất bản gốc</span>
+</div>
+<p class="text-slate-600 dark:text-[#9da6b9] mb-4 text-sm leading-relaxed">
+                                Bài viết này được trích dẫn và tổng hợp từ React Official Blog, nơi cập nhật những thông tin mới nhất và hướng dẫn chính thức từ đội ngũ phát triển React.
+                            </p>
+<div class="flex items-center justify-center md:justify-start gap-4">
+<a class="flex items-center gap-2 text-sm font-medium text-primary hover:text-blue-700 dark:hover:text-blue-400 transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">open_in_new</span>
+                                    Xem bài viết gốc
+                                </a>
+<a class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-lg">language</span>
+                                    Trang chủ nguồn
+                                </a>
+</div>
+</div>
+</div>
+</article>
+<aside class="hidden lg:block">
+<div class="sticky top-28 space-y-8">
+<div class="p-6 rounded-2xl bg-white dark:bg-[#161b22] border border-gray-200 dark:border-[#282e39] shadow-sm">
+<h3 class="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">toc</span>
+                                Mục lục
+                            </h3>
+<ul class="space-y-3 text-sm">
+<li>
+<a class="block text-primary font-medium pl-2 border-l-2 border-primary transition-colors" href="#">1. Tại sao hiệu năng quan trọng?</a>
+</li>
+<li>
+<a class="block text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary pl-2 border-l-2 border-transparent transition-colors" href="#">2. Sử dụng React.memo</a>
+</li>
+<li>
+<a class="block text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary pl-2 border-l-2 border-transparent transition-colors" href="#">3. Code Splitting</a>
+</li>
+<li>
+<a class="block text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary pl-2 border-l-2 border-transparent transition-colors" href="#">4. Kết luận</a>
+</li>
+</ul>
+</div>
+<div class="p-6 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg relative overflow-hidden group">
+<div class="absolute -right-6 -top-6 bg-white/10 w-24 h-24 rounded-full blur-2xl group-hover:bg-white/20 transition-colors"></div>
+<h4 class="font-bold text-lg mb-2 relative z-10">Đăng ký bản tin</h4>
+<p class="text-blue-100 text-sm mb-4 relative z-10">Nhận bài viết mới nhất về React mỗi tuần.</p>
+<div class="relative z-10">
+<input class="w-full px-3 py-2 rounded-lg bg-white/20 border border-white/30 text-white placeholder:text-blue-200 focus:outline-none focus:ring-2 focus:ring-white/50 text-sm mb-2" placeholder="Email của bạn" type="email"/>
+<button class="w-full py-2 bg-white text-blue-700 font-bold rounded-lg text-sm hover:bg-blue-50 transition-colors shadow-md">Đăng ký ngay</button>
+</div>
+</div>
+<div>
+<h3 class="font-bold text-slate-900 dark:text-white mb-4 text-sm uppercase tracking-wider">Bài viết nổi bật</h3>
+<div class="flex flex-col gap-4">
+<a class="group flex gap-3 items-start" href="#">
+<div class="w-16 h-16 rounded-lg bg-slate-200 overflow-hidden shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjV-yo4Q4bfiQprZHkNtyZYya1z-RBt9kMLN2X8ZP2Ye_lxu7RQ5pRbTbr_d5XiwiOAuR9Daf5l8I2ScpDsg0cs95CducSmmEh3A0teAfSReaR-eVpp34PC4PCtVz5e8N-fT2FyoUWurvCU8vMHy1jrUxc5afDTOmgLqzlJvu2CSOLbTjiY0fHNNBFFBX3TgHkq9p-7-8paksmWM9CFWDo_kQp5OJi9BO0nJ61EYkyJuaCjbUwgFPp4caRPhKcmgIALfrS0pXH-2o5"/>
+</div>
+<div>
+<h5 class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-primary line-clamp-2 transition-colors">Học CSS Grid trong 15 phút</h5>
+<span class="text-xs text-slate-400 mt-1 block">2 ngày trước</span>
+</div>
+</a>
+<a class="group flex gap-3 items-start" href="#">
+<div class="w-16 h-16 rounded-lg bg-slate-200 overflow-hidden shrink-0">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQe6_GJUSzNpQRmknhxu1hLdvUwy-ZP-55-q40KmDU7qDgqOB5JHa59DeHrz2-gDDlk_tCr1nh9eAHa2TOHFqak-6l8LsjkG4yImFy-D9aOhjGeCyXTiti55GuQguAVShpjJY66FdJNGVFjMYJr8hO6_ktJ7vtSPBSiO9cfyBzPtZ0Z9fnw8egR6XSMeFRKB6Wuk_5gnuL7dpUoCnw3LXK3A_jSblbgLo_6GOQtytXyQyPdOV-gJvNkWiH8chU4LajtRbAcTkZeDEG"/>
+</div>
+<div>
+<h5 class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-primary line-clamp-2 transition-colors">Javascript ES2024 có gì mới?</h5>
+<span class="text-xs text-slate-400 mt-1 block">1 tuần trước</span>
+</div>
+</a>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+<section class="w-full bg-slate-50 dark:bg-[#0d1117] py-16 border-t border-gray-200 dark:border-[#282e39]">
+<div class="w-full max-w-[1200px] px-4 lg:px-40 mx-auto">
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-2xl md:text-3xl font-display font-bold text-slate-900 dark:text-white">Bài viết liên quan</h2>
+<a class="text-primary hover:text-blue-400 font-medium text-sm flex items-center gap-1" href="#">
+                        Xem tất cả <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="group bg-white dark:bg-[#161b22] rounded-2xl border border-gray-200 dark:border-[#282e39] overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+<div class="aspect-[16/9] overflow-hidden relative">
+<img alt="Related" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjJQWnHmsJnkviaV5l0nbLcZoPFJvIO6lyxD96vWO-ptwRNbBSvedh4COGNbY0L_qYoedUVwVmnk99js0M-cdxBaaSjj2r9OQt5RPpeWVXN0jrBO-FERo6MIPbfzcxoyOG_-jn3fHJ-6caKnFbg8w5BR-Cbnpj6FP8mQG_Ym1gMJsYBU-5-Nt76z7RIcjtNI9XExz4PhJWHgG0yiJNxdaCKHki3Eq6qu-T0n--fydc3Jhc3_gHECP9siuNcmY61TsN6zlrSmPiOMEV"/>
+<div class="absolute top-3 left-3 bg-white/90 dark:bg-[#0d1117]/90 px-2 py-1 rounded text-xs font-bold text-primary backdrop-blur-sm">React</div>
+</div>
+<div class="p-6">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+<a class="before:absolute before:inset-0" href="#">Hiểu sâu về React Hooks</a>
+</h3>
+<p class="text-slate-500 dark:text-[#9da6b9] text-sm line-clamp-2 mb-4">
+                                Tìm hiểu cách hoạt động của useState, useEffect và custom hooks trong thực tế.
+                            </p>
+<div class="flex items-center gap-2 text-xs text-slate-400">
+<span>10 Tháng 5</span>
+<span>•</span>
+<span>5 phút đọc</span>
+</div>
+</div>
+</div>
+<div class="group bg-white dark:bg-[#161b22] rounded-2xl border border-gray-200 dark:border-[#282e39] overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+<div class="aspect-[16/9] overflow-hidden relative">
+<img alt="Related" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnGi9RhRX3kxzB50ig_5kEsGI4abPhVbHBp0pkd6ZebqtC7XWsyX2NNmX8DkyKYaQx3B86G7XwsqEiIqPE6Y-6bMzY_LMkTzDOGrnv7MKlRu-K6EwjvCQj6TGnGaCiJScuZPVgRcTjdRg41ubC9KWpsWR2DQW4d3Dt_TCDrvCMrbwouRMpaNviP7QZd7K146d0LqIMmn8Ei6-p9y7Yl9e0GH5bXq23s3DJoqV9hvDlv_O0xDaVN5a1GIK0-AqSc3Cvn-D7Z8BpKbBc"/>
+<div class="absolute top-3 left-3 bg-white/90 dark:bg-[#0d1117]/90 px-2 py-1 rounded text-xs font-bold text-emerald-600 backdrop-blur-sm">State Management</div>
+</div>
+<div class="p-6">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+<a class="before:absolute before:inset-0" href="#">Redux Toolkit vs Zustand?</a>
+</h3>
+<p class="text-slate-500 dark:text-[#9da6b9] text-sm line-clamp-2 mb-4">
+                                So sánh ưu nhược điểm của hai thư viện quản lý state phổ biến nhất hiện nay.
+                            </p>
+<div class="flex items-center gap-2 text-xs text-slate-400">
+<span>08 Tháng 5</span>
+<span>•</span>
+<span>7 phút đọc</span>
+</div>
+</div>
+</div>
+<div class="group bg-white dark:bg-[#161b22] rounded-2xl border border-gray-200 dark:border-[#282e39] overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+<div class="aspect-[16/9] overflow-hidden relative">
+<img alt="Related" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArPPvD1l2wkIvuWXy-XQBNAyJLo7TuG0mt-11hFwjGVTxks4QU7en0E5HCAGsfFl8GG2iXyHqv7CaATugbPaSOKK7G8McguYvbZaHqPszPvONraJIYd-4tl-Q9An-aLwxXndocp68zTPX-Om4pdBoKFBCFSNVKn0LbYovgC47gdGYea4_ISa5twQgC6EWPlELjwKIJG6WcjGuT1y0XD1NnPAZ9RgltVozUvld9wcnkJwmfZQpMVhWKhlZkFJsHBaGtWpczfxorLR8O"/>
+<div class="absolute top-3 left-3 bg-white/90 dark:bg-[#0d1117]/90 px-2 py-1 rounded text-xs font-bold text-purple-600 backdrop-blur-sm">Testing</div>
+</div>
+<div class="p-6">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+<a class="before:absolute before:inset-0" href="#">Unit Test component với Jest</a>
+</h3>
+<p class="text-slate-500 dark:text-[#9da6b9] text-sm line-clamp-2 mb-4">
+                                Hướng dẫn viết test case hiệu quả và đảm bảo chất lượng code React của bạn.
+                            </p>
+<div class="flex items-center gap-2 text-xs text-slate-400">
+<span>01 Tháng 5</span>
+<span>•</span>
+<span>12 phút đọc</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full border-t border-gray-200 dark:border-[#282e39] bg-white dark:bg-[#111318] py-10">
+<div class="layout-container flex flex-col items-center">
+<div class="px-4 lg:px-40 w-full max-w-[1200px] flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="size-6 text-slate-400 dark:text-slate-600">
+<svg class="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M42.1739 20.1739L27.8261 5.82609C29.1366 7.13663 28.3989 10.1876 26.2002 13.7654C24.8538 15.9564 22.9595 18.3449 20.6522 20.6522C18.3449 22.9595 15.9564 24.8538 13.7654 26.2002C10.1876 28.3989 7.13663 29.1366 5.82609 27.8261L20.1739 42.1739C21.4845 43.4845 24.5355 42.7467 28.1133 40.548C30.3042 39.2016 32.6927 37.3073 35 35C37.3073 32.6927 39.2016 30.3042 40.548 28.1133C42.7467 24.5355 43.4845 21.4845 42.1739 20.1739Z" fill="currentColor"></path>
+</svg>
+</div>
+<span class="text-slate-500 dark:text-slate-400 font-display font-medium">© 2024 DevBlog. All rights reserved.</span>
+</div>
+<div class="flex gap-6">
+<a class="text-slate-400 hover:text-primary transition-colors" href="#">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-slate-400 hover:text-primary transition-colors" href="#">
+<span class="sr-only">GitHub</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+<path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

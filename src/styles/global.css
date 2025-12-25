@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-family-display: 'Roboto', sans-serif;
+    --font-family-body: 'Roboto', sans-serif;
+    
+    --color-primary: #2b6cee;
+    --color-background-light: #ffffff;
+    --color-background-dark: #0f1117;
+    --color-card-dark: #1c1f27;
+    --color-border-dark: #282e39;
+  }
+
+  html {
+    font-family: var(--font-family-body);
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px; /* Offset for fixed header */
+  }
+
+  body {
+    @apply antialiased;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+}
+
+@layer utilities {
+  /* Custom animations */
+  @keyframes pulse-slow {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}

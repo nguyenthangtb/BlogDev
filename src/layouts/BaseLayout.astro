@@ -1,0 +1,140 @@
+---
+import '../styles/global.css';
+import { ViewTransitions } from 'astro:transitions';
+
+export interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  article?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
+  category?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  description,
+  image = '/og-image.jpg',
+  article = false,
+  publishedTime,
+  modifiedTime,
+  author = 'BlogDev Team',
+  category,
+  tags = [],
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="vi" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL} />
+    
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:site_name" content="BlogDev.work" />
+    <meta property="og:locale" content="vi_VN" />
+    
+    {article && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {article && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {article && author && (
+      <meta property="article:author" content={author} />
+    )}
+    {article && category && (
+      <meta property="article:section" content={category} />
+    )}
+    {article && tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalURL} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={socialImage} />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Material Symbols -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Sitemap -->
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    
+    <!-- View Transitions -->
+    <ViewTransitions />
+  </head>
+  <body class="bg-background-light dark:bg-background-dark text-zinc-900 dark:text-zinc-100 font-body antialiased min-h-screen flex flex-col overflow-x-hidden">
+    <slot />
+    
+    <!-- Back to Top Button -->
+    <button
+      id="back-to-top"
+      class="fixed bottom-8 right-8 z-50 p-3 bg-primary text-white rounded-full shadow-lg opacity-0 invisible transition-all duration-300 hover:bg-blue-600 hover:-translate-y-1 focus:outline-none"
+      aria-label="Back to top"
+    >
+      <span class="material-symbols-outlined text-xl">arrow_upward</span>
+    </button>
+
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        const backToTopBtn = document.getElementById('back-to-top');
+        
+        if (backToTopBtn) {
+          const toggleVisibility = () => {
+            if (window.scrollY > 300) {
+              backToTopBtn.classList.remove('opacity-0', 'invisible');
+              backToTopBtn.classList.add('opacity-100', 'visible');
+            } else {
+              backToTopBtn.classList.add('opacity-0', 'invisible');
+              backToTopBtn.classList.remove('opacity-100', 'visible');
+            }
+          };
+
+          window.addEventListener('scroll', toggleVisibility);
+
+          backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+              top: 0,
+              behavior: 'smooth'
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
